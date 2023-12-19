@@ -99,6 +99,18 @@ Each benchmark test includes in-region file access from an EC2 instance to a S3 
 
 Test granules were selected to represent a large and small filesizes.  X granules over the Antarctic Peninsula were selected because the highly reflective ice and snow surfaces, along with the complex topography, result in high photon return rates.  Y granules over <region-luis-selected> were selected because darker, less reflective, ocean surfaces have lower photon return rates.
 
+<table>
+  <caption>ATL03 granules used for benchmark test</caption>
+  <tr>
+    <th scope="col">Granule ID</th>
+    <th scope="col">Size (GB)</th>
+  </tr>
+  <tr>
+    <td align="center">_name_of_granule_</td>
+    <td align="center">_size_of_granule_</td>
+  </tr>
+</table>
+
 Benchmarking is implemented using python with a set of benchmark test [classes](link) executed in a series of [Jupyter notebooks](link) on an AWS EC2 instance with N cores/threads/processes using the Cryocloud Jupyter Hub.  _Do we need other information about the hub here?_    
 # Results
 
