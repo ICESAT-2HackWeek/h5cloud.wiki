@@ -6,6 +6,21 @@ This wiki serves as a living document for the ICESat-2 cloud-optimized format in
 
 # Cloud Optimized Geospatial Formats
 
+_Descriptions of formats_
+
+## Original HDF5 Granules
+
+## Repacked HDF5 Granules
+
+## Kerchunk
+
+## Geoparquet
+
+## Flatgeobuf
+
+# Access tools
+
+_Describe access tools_
 
 # Methodology 
 
