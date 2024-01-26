@@ -119,11 +119,12 @@ Benchmarking is implemented using python with a set of benchmark test [classes](
 ## For end-users accessing ICESat-2 data in the cloud 
 (e.g. What can we recommend for users in terms of the utilization of h5coro or other performant access methods)
 
-## For NSIDC DAAC
-(e.g. What can the DAAC provide in terms of repacking or rechunking upon ingest to the Earthdata Cloud)
+* Level of Effort for end-user adoption
 
-## For ICESat-2 data providers
-(e.g. What can the SIPS provide in terms of the repacking or rechunking as part of data file production)
+## For the adoption of cloud optimized HDF5
+(e.g. What is recommended in terms of repacking or rechunking for ATL03, ICESat-2, or NASA Earthdata HDF5 support in general)
+
+* Level of Effort to perform recommended cloud optimizations (i.e. what is the coding effort required to do that processing)
 
 # Cloud Optimized Format Recommendations for ICESat‐2 ATL03
 
