@@ -10,6 +10,16 @@ _Descriptions of formats_
 
 ## Original HDF5 Granules
 
+Current chunking strategy for the most relevant variables on ATL03, the numbers were taken from an ATL03 with high data density from the Antarctic Peninsula, see [data selection notebook](https://github.com/ICESAT-2HackWeek/h5cloud/blob/main/notebooks/01_data-selection.ipynb)
+
+| dataset             	| data_type      	| ~points / ~km covered (max density) 	| size on disk 	| items 	| shape    	| avg_chunk_size 	|
+|---------------------	|----------------	|-------------------------------------	|--------------	|-------	|----------	|----------------	|
+| /gtx/heights/h_ph   	| float (4bytes) 	| 5000 / 2                            	| 160509659    	| 4584  	| (10000,) 	| 35kb           	|
+| /gtx/heights/lat_ph 	| float (4bytes) 	| 5000 / 2                            	| 214649295    	| 4584  	| (10000,) 	| 46kb           	|
+| /gtx/heights/lon_ph 	| float (4bytes) 	| 5000 / 2                            	| 232415912    	| 4584  	| (10000,) 	| 50kb           	|
+|                     	|                	|                                     	|              	|       	|          	|                	|
+
+
 ## Repacked HDF5 Granules
 
 ## Kerchunk
