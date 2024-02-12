@@ -24,10 +24,6 @@ Current chunking strategy for the most relevant variables on ATL03, the numbers 
 
 ## Kerchunk
 
-## Geoparquet
-
-## Flatgeobuf
-
 # Access tools
 
 _Describe access tools_
