@@ -2,7 +2,8 @@ This wiki serves as a living document for the ICESat-2 cloud-optimized format in
 
 # The Problem
 
-(pull from https://github.com/nsidc/uwg_2023_cloud_formats and Hackweek presentation (link?) ) 
+* Pull from https://github.com/nsidc/uwg_2023_cloud_formats and [Hackweek presentation](https://docs.google.com/presentation/d/1Hsq1W_X_kbL80tDk8XSozqn1OMcxuv7W8aCZZ2n1ro0/edit#slide=id.p)
+* While the initial ICESat-2 Hackweek project included the benchmarking of several cloud optimized formats including [GeoParquet](https://guide.cloudnativegeo.org/geoparquet/) and [FlatGeobuf](https://guide.cloudnativegeo.org/flatgeobuf/intro.html), the investigation shifted focus to cloud optimizations for HDF5. 
 
 # Cloud Optimized Geospatial Formats
 
@@ -20,13 +21,29 @@ Current chunking strategy for the most relevant variables on ATL03, the numbers 
 |                     	|                	|                                     	|              	|       	|          	|                	|
 
 
-## Repacked HDF5 Granules
+## Cloud Optimized HDF5
+
+### Repacked HDF5 Granules
+
+### Rechunked HDF5 Granules
 
 ## Kerchunk
 
 # Access tools
 
 _Describe access tools_
+
+## HDF5 Library
+
+## `h5py`
+
+## `fsspec`
+
+## `h5netcdf`
+
+## `xarray`
+
+## `h5coro`
 
 # Methodology 
 
@@ -117,22 +134,85 @@ Test granules were selected to represent a large and small filesizes.  X granule
   </tr>
 </table>
 
-Benchmarking is implemented using python with a set of benchmark test [classes](link) executed in a series of [Jupyter notebooks](link) on an AWS EC2 instance with N cores/threads/processes using the Cryocloud Jupyter Hub.  _Do we need other information about the hub here?_    
+Benchmarking is implemented using python with a set of benchmark test [classes](link) executed in a series of [Jupyter notebooks](link) on an AWS EC2 instance with N cores/threads/processes using the Cryocloud Jupyter Hub.  _Do we need other information about the hub here?_  
+
+## HDF5 Performance Variability Investigation
+
+_Add details here on the methodology for the i/o client investigation_
+_Add table of Format / io client / Environment to describe what combinations were tested?_  
+
 # Results
 
-# HDF5 Performance Recommendations for ICESat‐2 ATL03
 
-## For end-users accessing ICESat-2 data in the cloud 
-(e.g. What can we recommend for users in terms of the utilization of h5coro or other performant access methods)
+# Conclusions and Recommendations 
 
-* Level of Effort for end-user adoption
-
-## For the adoption of cloud optimized HDF5
-(e.g. What is recommended in terms of repacking or rechunking for ATL03, ICESat-2, or NASA Earthdata HDF5 support in general)
-
-* Level of Effort to perform recommended cloud optimizations (i.e. what is the coding effort required to do that processing)
-
-# Cloud Optimized Format Recommendations for ICESat‐2 ATL03
-
-* Ideal format(s) for the science use cases we prioritized and tested for ATL03.
+* Ideal changes to HDF5 and i/o clients for the science use cases we prioritized and tested for ATL03.
 * Consider tradeoffs and existing value/benefit of HDF5 compared to the use cases that could benefit from cloud-optimized reformatting.
+
+## Adoption of Cloud Optimized HDF5
+
+_Specific recommendations for ICESat-2 (just for ATL03 or for all products??)_
+
+_What is the key recommendation vs what could interim solution(s) look like_
+
+### Repacking metadata
+
+### Chunking Strategy
+
+* Chunking can be tuned to a specific access pattern
+* Reference work that JP did: He found that larger chunks were not more performant due to decompression of chunks
+
+## HDF5 file structure
+
+_Broader lessons learned and recommendations for ICESat-2 and any other future NASA Earthdata mission with similar hierarchical structure_
+_What is the key recommendation vs what could interim solution(s) look like_
+
+* Existing limitations and usability challenges
+    * Still thinking about data access from a posix file system
+    * Any coordinate-based file structure needs multiple reads to access each of the variables across resolutions
+    * Need to traverse dataset group hierarchy to work with the data
+        * This is why geoparquet is beneficial - it is a flatter structure
+    * _Add table or pseudocode that shows the # of reads you need to grab the decoded time or geolocation variable (Here's what would be faster if variables are within the same group_
+* Recommendations:
+    * All the info you need to access /heights is contained within /heights (even at the expense of a larger file)
+    * We can improve things only so far with the existing file structure. Need to think about # of reads involved to decode a particular variable (use example of extracting Epoch time)
+
+## i/o Client Improvements
+
+* **Key recommendation**: Modernize the h5 library to make use of cloud optimizations
+    * Long term this should live in the library - then other tools / languages would benefit beyond python workflows
+
+* H5coro
+    * Can h5coro work with CO HDf5? Yes, and it’s the only engine that works better in the tests (out of the box)
+* Recommendation for fsspec caching to make reporting more accurate 
+* Earthaccess future feature
+* Level of effort to implement
+* Recommendations for end-users
+    * Lowest effort (prior to longer term solutions): Tutorial for how to set flags
+    * End-user discovery of recommended i/o parameters
+        * CMR, STAC, elsewhere?
+
+## Access patterns and cost savings
+
+_Relationship between # of reads that can be decreased through above methods and cost of in region and out of region access_ 
+
+* In-region: most important to reduce the # of gets
+* Out of region: Egress is comparable but still a reduced get request rate
+ 
+## Kerchunk and other cloud optimized formats
+
+* Out of scope for NSIDC DAAC work but can we say anything else here? Is this where we can ask others to contribute?
+* Zarr and cloud optimized HDF5 fie are basically the same When accessed via Kerchunk
+* From meeting notes: “What's the time taken to produce the kerchunk JSON file, vs reprocessing a HDF5 file to the repacked format? like 20 minutes vs 2”
+
+## Appendix
+
+_Level of Effort estimates for repacking/rechunking HDF5 &  Level of Effort to update i/o clients_ 
+
+### Repacking rechunking as part of updated ICESat-2 data production code
+* Change the h5 library(?) flags, re-run tests to ensure no breaking changes, etc.
+
+### Repacking / rechunking data upon DAAC ingest
+* Estimate effort to run h5repack for all ICESat-2 data
+* Would need Cumulus team to provide estimate for what adding h5repack into ingest stream. The command itself is very simple. 
+
